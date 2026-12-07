@@ -5,7 +5,7 @@
   else root.LOAN_RULES = factory();
 })(typeof self !== "undefined" ? self : this, function () {
   return {
-    effectiveDate: "2026-10",
+    effectiveDate: "2026-12",
 
     // 규제지역(투기과열지구·조정대상지역). 시도 전체면 "*", 일부면 시·군·구 목록.
     // 10.15 대책 12곳 + 2026.7.1 추가 지정(6.30 대책) 화성시 동탄구·용인시 기흥구·구리시
@@ -71,11 +71,12 @@
       local: 0.0075,
       unregulatedCapital: 0.030, // 10.15 대책: 수도권·규제지역 주담대 하한 3.0%
       // 지방 주담대 3단계(1.5%)는 2026.6.18 금융위 행정지도로 2026.12.31까지 유예, 그때까지 2단계 0.75%.
-      // 2027년 1월에 연장 여부를 확인해 localStage3Applied를 바꾼다.
+      // 2026.12.7 기준 재연장 발표를 찾지 못해 localStage3From(2027-01-01)부터 1.5%를 자동 적용한다.
+      // 유예가 다시 연장되면 localStage3From 날짜만 고친다.
       localStage3: 0.015,
       nonHousing: 0.015, // 토지·상가 등 주택 외 담보대출 = 3단계 '기타대출' 기본 스트레스 금리 (2025.7.1~, 지역 무관)
     },
-    stressRateFlags: { localStage3Applied: false },
+    stressRateFlags: { localStage3From: "2027-01-01" },
     // 금리 유형별 스트레스 금리 반영 비율 (3단계, 2025.7.1~). 고정금리는 미적용.
     // 실제로는 혼합형은 고정 기간, 주기형은 금리 변동 주기에 따라 달라질 수 있다.
     stressRateTypeFactor: { variable: 1.0, mixed: 0.8, periodic: 0.4, fixed: 0.0 },

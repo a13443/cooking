@@ -108,11 +108,20 @@
     return { name: p.name, cap: best(p.cap), ltv, blocks, warnings };
   }
 
+  // 계산 기준일(input.asOf, "YYYY-MM-DD", 없으면 오늘)이 지방 3단계 시행일 이후인가
+  function localStage3Applies(input, rules) {
+    const from = rules.stressRateFlags.localStage3From;
+    if (!from) return false;
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return (input.asOf || today) >= from;
+  }
+
   function stressRate(input, location, rules) {
     // 토지·상가 등 주택 외 담보대출은 '기타대출' 스트레스 금리를 지역과 관계없이 쓴다
     if (!rules.housingUses.includes(input.use)) return rules.stressRate.nonHousing * (rules.stressRateTypeFactor[input.rateType] ?? 1);
     let base = rules.stressRate[location];
-    if (location === "local" && rules.stressRateFlags.localStage3Applied) base = rules.stressRate.localStage3;
+    if (location === "local" && localStage3Applies(input, rules)) base = rules.stressRate.localStage3;
     return base * (rules.stressRateTypeFactor[input.rateType] ?? 1);
   }
 
@@ -261,6 +270,8 @@
     if (!business && housing && (input.creditLoanTotal || 0) > rules.creditLoanWarnThreshold)
       warnings.push(`신용대출이 ${rules.creditLoanWarnThreshold / 1e8}억을 넘으면 신용대출 실행일부터 1년간 규제지역 주택 구입이 제한됩니다.`);
     if (jeonseInDsr) warnings.push(`1주택자의 수도권·규제지역 전세대출 이자(연 ${Math.round(input.jeonse.annualInterest || 0).toLocaleString("ko-KR")}원)를 DSR에 포함했습니다.`);
+    if (housing && location === "local" && !dsr.excluded && rules.stressRateFlags.localStage3From && !localStage3Applies(input, rules))
+      warnings.push(`지방 주담대 스트레스 금리는 ${rules.stressRateFlags.localStage3From}부터 ${rules.stressRate.localStage3 * 100}%로 오를 예정입니다(유예 종료). 그 뒤 실행하면 DSR 한도가 줄어듭니다.`);
     if (dsr.limit !== null && dsr.limit <= 0) warnings.push("기존 대출 상환액만으로 DSR 한도를 넘어 추가 대출 여력이 없습니다.");
     if (seniorDebt > 0 && seniorDebt >= beforeSenior) warnings.push("선순위 채권이 담보인정액 이상이라 이 담보로 추가 대출 여력이 없습니다.");
 

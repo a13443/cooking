@@ -13,6 +13,7 @@ function input(over = {}) {
     policyMortgage: false, creditLoanTotal: 0,
     jeonse: { has: false, inCapitalOrRegulated: false, policy: false, annualInterest: 0 },
     depositTier: "seoul", houseUnits: 0, shopUnits: 0,
+    asOf: "2026-12-07", // 계산 기준일을 고정해 날짜에 따라 바뀌는 규정(지방 스트레스 금리)이 테스트를 흔들지 않게 한다
     ...over,
   };
 }
@@ -501,4 +502,15 @@ test("투자 분석: 분할상환이면 연 원금 상환액 계산, 만기일�
   const amort = investment({ ...auctionBiz(), repayment: "amortizing", years: 10 }, rules);
   near(amort.principal, annualPayment(amort.loan, 0.05, 10) - amort.loan * 0.05);
   assert.equal(investment({ ...auctionBiz(), repayment: "bullet" }, rules).principal, 0);
+});
+
+test("지방 주담대 스트레스 금리: 2026.12.31까지 0.75%, 2027.1.1부터 1.5% (유예 종료)", () => {
+  const local = { region: "부산", price: 3e8, depositTier: "metro" };
+  near(calcLoanLimit(input({ ...local, asOf: "2026-12-31" }), rules).dsr.stress, 0.0075, 1e-12);
+  near(calcLoanLimit(input({ ...local, asOf: "2027-01-01" }), rules).dsr.stress, 0.015, 1e-12);
+  // 혼합형은 반영 비율 80%
+  near(calcLoanLimit(input({ ...local, asOf: "2027-01-01", rateType: "mixed" }), rules).dsr.stress, 0.012, 1e-12);
+  // 수도권·비주택은 날짜와 무관
+  near(calcLoanLimit(input({ asOf: "2027-01-01" }), rules).dsr.stress, 0.03, 1e-12);
+  near(calcLoanLimit(input({ region: "부산", use: "임야", price: 3e8, depositTier: "metro", asOf: "2027-01-01" }), rules).dsr.stress, 0.015, 1e-12);
 });

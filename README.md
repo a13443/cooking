@@ -6,7 +6,7 @@
 
 <img src="docs/screenshot.png" alt="제주 상가 경매·임대사업자 예시: 감정가 8억, 낙찰가 5.6억, 담보 기준 한도 3.82억, RTI 한도 4.81억 중 담보 기준 3.82억이 한도를 결정" width="560">
 
-바로 써 보기: **https://a13443.github.io/cooking/** (휴대폰에서도 열립니다)
+바로 써 보기: **https://a13443.github.io/loan-limit-calculator/** (휴대폰에서도 열립니다)
 
 로컬 실행: `index.html`을 브라우저로 열면 바로 동작합니다(설치 불필요).
 
